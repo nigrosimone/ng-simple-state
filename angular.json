@@ -29,7 +29,8 @@
           "options": {
             "tsConfig": "projects/ng-simple-state/tsconfig.spec.json",
             "runner": "vitest",
-            "setupFiles": ["projects/ng-simple-state/src/test-setup.ts"]
+            "setupFiles": ["projects/ng-simple-state/src/test-setup.ts"],
+            "include": ["**/*.spec.ts", "../elf/**/*.spec.ts"]
           }
         },
         "lint": {

@@ -30,6 +30,7 @@ Simple state management in Angular with only Services and Signal.
   - [Testing](#testing-1)
   - [Example: array store](#example-array-store-1)
   - [NgSimpleStateBaseRxjsStore API](#ngsimplestatebaserxjsstore-api)
+- [Migrating from @ngneat/elf](#migrating-from-ngneatelf)
 - [Alternatives](#alternatives)
 - [Support](#support)
 - [My other libraries](#my-other-libraries)
@@ -1760,6 +1761,116 @@ export abstract class NgSimpleStateBaseRxjsStore<S extends object | Array<any>> 
     getEffectNames(): string[];
 }
 ```
+
+## Migrating from @ngneat/elf
+
+The `ng-simple-state/elf` entry point has the same API of [@ngneat/elf](https://www.npmjs.com/package/@ngneat/elf),
+[@ngneat/elf-entities](https://www.npmjs.com/package/@ngneat/elf-entities),
+[@ngneat/elf-persist-state](https://www.npmjs.com/package/@ngneat/elf-persist-state) and
+[@ngneat/elf-devtools](https://www.npmjs.com/package/@ngneat/elf-devtools). In most of the applications you only change the import paths:
+
+```diff
+- import { createStore, select, setProp, withProps } from '@ngneat/elf';
+- import { addEntities, selectAllEntities, withEntities } from '@ngneat/elf-entities';
+- import { localStorageStrategy, persistState } from '@ngneat/elf-persist-state';
+- import { devTools } from '@ngneat/elf-devtools';
++ import { createStore, select, setProp, withProps } from 'ng-simple-state/elf';
++ import { addEntities, selectAllEntities, withEntities } from 'ng-simple-state/elf';
++ import { localStorageStrategy, persistState } from 'ng-simple-state/elf';
++ import { devTools } from 'ng-simple-state/elf';
+```
+
+```ts
+import { createStore, select, setProp, withProps } from 'ng-simple-state/elf';
+import { addEntities, selectAllEntities, updateEntities, withEntities } from 'ng-simple-state/elf';
+
+interface Todo {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
+const store = createStore(
+  { name: 'todos' },
+  withProps<{ filter: 'ALL' | 'ACTIVE' | 'COMPLETED' }>({ filter: 'ALL' }),
+  withEntities<Todo>(),
+);
+
+@Injectable({ providedIn: 'root' })
+export class TodosRepository {
+  todos$ = store.pipe(selectAllEntities());
+  filter$ = store.pipe(select((state) => state.filter));
+
+  // ng-simple-state extension: the same state as Angular signals
+  todos = store.selectSignal((state) => state.ids.map((id) => state.entities[id]));
+  filter = store.selectSignal((state) => state.filter);
+
+  add(title: string) {
+    store.update(addEntities({ id: Date.now(), title, completed: false }));
+  }
+
+  toggle(id: number) {
+    store.update(updateEntities(id, (todo) => ({ ...todo, completed: !todo.completed })));
+  }
+
+  setFilter(filter: 'ALL' | 'ACTIVE' | 'COMPLETED') {
+    store.update(setProp('filter', filter));
+  }
+}
+```
+
+Supported:
+
+- `@ngneat/elf`: `createStore`, `Store` (`update`, `getValue`, `query`, `reset`, `combine`, `destroy`, `events$`, ...), `withProps`, `createState`,
+  `setProp`, `setProps`, `select`, `head`, `filterNil`, `distinctUntilArrayItemChanged`, `asap`, `propsFactory`, `propsArrayFactory`,
+  `emitOnce`, `emitOnceAsync`, `elfHooks`, `getStore`, `getRegistry`, `getStoresSnapshot`, `registry$`, `enableElfProdMode`, `isDev` and the utilities;
+- `@ngneat/elf-entities`: all the mutations (`addEntities`, `addEntitiesFifo`, `setEntities`, `setEntitiesMap`, `updateEntities`, `upsertEntities`,
+  `upsertEntitiesById`, `updateEntitiesIds`, `deleteEntities`, `moveEntity`, ...), all the queries (`selectAllEntities`, `selectEntity`,
+  `selectMany`, `getEntity`, `getAllEntitiesApply`, ...), `entitiesPropsFactory`, UI entities and active id(s);
+- `@ngneat/elf-persist-state`: `persistState`, `localStorageStrategy`, `sessionStorageStrategy`, `excludeKeys`.
+  The storage keys and format are the same of Elf: what the application already persisted is restored;
+- `@ngneat/elf-devtools`: `devTools` and `send`, on top of the `ng-simple-state` [Redux DevTools Integration](#redux-devtools-integration).
+
+Not supported: `@ngneat/elf-requests`, `@ngneat/elf-pagination`, `@ngneat/elf-state-history`, `@ngneat/elf-cli`.
+
+Extensions, not part of Elf:
+
+- `store.signal` and `store.selectSignal(selectFn, equal?)` return the state as Angular signals;
+- `devTools({ injector })`: called in an injection context, or with the application injector, the Elf stores
+  share the Redux DevTools panel (and its time travel) of the `ng-simple-state` stores:
+
+```ts
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideNgSimpleState({ enableDevTool: isDevMode() }),
+    provideAppInitializer(() => {
+      if (isDevMode()) {
+        devTools();
+      }
+    }),
+  ],
+});
+```
+
+Differences with Elf:
+
+- `deleteEntitiesByPredicate` emits its `delete` event on `events$` once, Elf emits it twice;
+- `devTools()` ignores the `name` and `maxAge` options: the Redux DevTools instance is the one of `ng-simple-state`;
+- `persistState` doesn't throw when the browser storage is disabled, it just doesn't persist.
+
+Once the application runs on `ng-simple-state/elf`, a store at a time can move to a `NgSimpleStateBaseSignalStore`:
+
+| Elf                                                   | ng-simple-state                                      |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| `createStore({ name }, withProps<S>(initial))`        | `storeConfig()` → `{ storeName }`, `initialState()` |
+| `store.update(setProps({ ... }))`                     | `this.setState({ ... })`                             |
+| `store.update((state) => newState)`                   | `this.replaceState((state) => newState)`             |
+| `store.pipe(select((state) => state.x))`              | `this.selectState((state) => state.x)` (a signal)   |
+| `store.getValue()` / `store.query(fn)`                | `this.getCurrentState()`                             |
+| `store.reset()`                                       | `this.restartState()`                                |
+| `emitOnce(() => { ... })`                             | not needed: signals notify once, with the last state |
+| `persistState(store, { storage: localStorageStrategy })` | `persistentStorage: 'local'` (another storage key) |
+| `devTools()`                                          | `enableDevTool: true`                                |
 
 ## Alternatives
 

@@ -14,7 +14,8 @@
     "sourceMap": true,
     "types": ["jasmine"],
     "paths": {
-      "ng-simple-state": ["./projects/ng-simple-state/src/public-api.ts"]
+      "ng-simple-state": ["./projects/ng-simple-state/src/public-api.ts"],
+      "ng-simple-state/elf": ["./projects/ng-simple-state/elf/src/public-api.ts"]
     },
     "declaration": false,
     "experimentalDecorators": true,
