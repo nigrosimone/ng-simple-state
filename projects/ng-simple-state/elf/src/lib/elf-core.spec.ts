@@ -7,7 +7,7 @@ import {
   capitalize,
   coerceArray,
   createState,
-  createStore,
+  createStore as elfCreateStore,
   deepFreeze,
   distinctUntilArrayItemChanged,
   elfHooks,
@@ -31,6 +31,12 @@ import {
   Store,
   withProps,
 } from '../public-api';
+
+/** Elf stores are `ng-simple-state` stores: they are created in an injection context */
+const createStore = ((...args: unknown[]) =>
+  TestBed.runInInjectionContext(() =>
+    (elfCreateStore as (...a: unknown[]) => unknown)(...args),
+  )) as typeof elfCreateStore;
 
 interface AuthProps {
   user: { id: number; name: string } | null;
@@ -146,7 +152,6 @@ describe('ng-simple-state/elf: core', () => {
   it('notifies an Angular effect', async () => {
     const store = createAuthStore();
     const seen: number[] = [];
-    TestBed.configureTestingModule({});
     runInInjectionContext(TestBed.inject(Injector), () =>
       effect(() => {
         seen.push(store.signal().count);

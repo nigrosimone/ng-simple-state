@@ -61,8 +61,8 @@ export abstract class NgSimpleStateBaseCommonStore<S extends object | Array<unkn
   /**
    * Apply state directly from DevTools time-travel (bypasses devtool send and plugins).
    * Must be implemented by concrete store classes.
-   * @private
-   * @internal
+   * Not internal: a subclass can override it (calling `super`) to observe the states
+   * applied by the Redux DevTools, which reach neither `setState` nor `replaceState`.
    */
   protected abstract _applyDevToolState(state: S): void;
 

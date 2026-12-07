@@ -1,8 +1,9 @@
+import { TestBed } from '@angular/core/testing';
 import {
   addActiveIds,
   addEntities,
   addEntitiesFifo,
-  createStore,
+  createStore as elfCreateStore,
   deleteAllEntities,
   deleteEntities,
   deleteEntitiesByPredicate,
@@ -61,6 +62,12 @@ import {
   withProps,
   withUIEntities,
 } from '../public-api';
+
+/** Elf stores are `ng-simple-state` stores: they are created in an injection context */
+const createStore = ((...args: unknown[]) =>
+  TestBed.runInInjectionContext(() =>
+    (elfCreateStore as (...a: unknown[]) => unknown)(...args),
+  )) as typeof elfCreateStore;
 
 interface Todo {
   id: number;

@@ -1,6 +1,6 @@
 import { from, Observable, of, OperatorFunction, pipe, ReplaySubject } from 'rxjs';
 import { map, skip, switchMap } from 'rxjs/operators';
-import { Store, StoreValue } from './elf-core';
+import { Store, StoreValue } from './elf-store';
 
 /*
  * The `@ngneat/elf-persist-state` API, on top of the `ng-simple-state/elf` store.

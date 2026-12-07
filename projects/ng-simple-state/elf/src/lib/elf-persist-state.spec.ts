@@ -1,7 +1,8 @@
+import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
 import {
   addEntities,
-  createStore,
+  createStore as elfCreateStore,
   excludeKeys,
   localStorageStrategy,
   persistState,
@@ -12,6 +13,12 @@ import {
   withEntities,
   withProps,
 } from '../public-api';
+
+/** Elf stores are `ng-simple-state` stores: they are created in an injection context */
+const createStore = ((...args: unknown[]) =>
+  TestBed.runInInjectionContext(() =>
+    (elfCreateStore as (...a: unknown[]) => unknown)(...args),
+  )) as typeof elfCreateStore;
 
 let storeId = 0;
 
