@@ -1,4 +1,11 @@
-# NgSimpleState [![NPM version](https://img.shields.io/npm/v/ng-simple-state.svg)](https://www.npmjs.com/package/ng-simple-state) [![Maintainability](https://qlty.sh/gh/nigrosimone/projects/ng-simple-state/maintainability.svg)](https://qlty.sh/gh/nigrosimone/projects/ng-simple-state)
+# NgSimpleState
+
+[![npm version](https://img.shields.io/npm/v/ng-simple-state)](https://www.npmjs.com/package/ng-simple-state)
+[![npm downloads](https://img.shields.io/npm/dm/ng-simple-state)](https://www.npmjs.com/package/ng-simple-state)
+[![Tests](https://github.com/nigrosimone/ng-simple-state/actions/workflows/node.js.yml/badge.svg?branch=main)](https://github.com/nigrosimone/ng-simple-state/actions/workflows/node.js.yml)
+[![Angular](https://img.shields.io/npm/dependency-version/ng-simple-state/peer/@angular/core?label=Angular)](https://angular.dev)
+[![Maintainability](https://qlty.sh/gh/nigrosimone/projects/ng-simple-state/maintainability.svg)](https://qlty.sh/gh/nigrosimone/projects/ng-simple-state)
+[![License](https://img.shields.io/npm/l/ng-simple-state)](./LICENSE)
 
 Simple state management in Angular with only Services and Signal.
 
