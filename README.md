@@ -12,6 +12,7 @@ Simple state management in Angular with only Services and Signal.
 ## Table of Contents
 
 - [Description](#description)
+- [When to use it](#when-to-use-it)
 - [Get Started](#get-started)
 - [Signal Store](#signal-store)
   - [Manage component state without service](#manage-component-state-without-service)
@@ -46,6 +47,16 @@ Simple state management in Angular with only Services and Signal.
 Sharing state between components as simple as possible and leverage the good parts of component state and Angular's dependency injection system.
 
 See the [demo](https://stackblitz.com/github/nigrosimone/ng-simple-state/tree/main/examples/stackblitz)
+
+## When to use it
+
+Use it when more components share a state and you want a normal Angular service with signals, without actions, reducers and selectors. Undo/redo, persistence and Redux DevTools are there if you need them.
+
+Do not use it when:
+
+- the state is of one component only: a `signal()` is enough
+- your Angular is older than 22: use the version 21 of this library
+- your team wants events and effects as separate things: look at NgRx or at the [alternatives](#alternatives)
 
 ## Get Started
 

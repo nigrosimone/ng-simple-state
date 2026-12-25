@@ -1,7 +1,7 @@
 {
   "name": "ng-simple-state",
   "version": "22.1.0",
-  "description": "Simple state management in Angular with only Services and Signal.",
+  "description": "Simple state management for Angular: a store is a service with signals or RxJS, with undo/redo, persistence and Redux DevTools.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nigrosimone/ng-simple-state.git"
@@ -14,7 +14,11 @@
     "state-management",
     "store",
     "redux",
-    "webmcp"
+    "webmcp",
+    "signals",
+    "undo-redo",
+    "persistence",
+    "signal-store"
   ],
   "author": "Simone Nigro <nigro.simone@gmail.com>",
   "license": "MIT",
